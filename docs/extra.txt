@@ -1,0 +1,67 @@
+# new —— 学习「可靠 agent 系统」的最小项目
+
+一次任务，两个工具，七层 Harness。没有框架、没有 async、没有 REPL、没有 shell。
+
+目的是把「一个稳定的 agent 系统由哪些层构成」落成能读的代码：
+每一层单独一个文件，关掉任意一层只改 `src/settings.py` 里一个字段。
+
+## 跑起来
+
+```
+cp .env.example .env          # 填 API_KEY
+.venv/Scripts/python.exe run.py          # 一次任务：读 TASK.md → 跑 → 验证
+.venv/Scripts/python.exe -m pytest -q    # 纯函数用例，0.1 秒，不花钱
+```
+
+预期输出：`状态：verified 轮次：4 工具：4 验证重试：0 token：约 6300`
+产出落在 `out/report.json`，轨迹落在 `runs/trace-YYYY-MM-DD.jsonl`。
+
+## 目录
+
+```
+run.py              入口，读 TASK.md 跑一次
+TASK.md             任务书（给模型看的口径说明和输出格式）
+in/                 输入：sales.csv（20 行）、regions.csv（5 行）
+out/                产出：report.json（唯一可写目录）
+src/
+  settings.py       路径、模型、七层开关（Harness dataclass）
+  client.py         一次 requests.post，不包客户端类
+  loop.py           ① 循环：五步闭环、max_rounds、验证回填
+  guard.py          ② 约束：读禁 + 写白名单（纯函数，可单测）
+  tools.py          ③ 工具：read（文件/目录两用）、write
+  tool_schema.py    ③ 工具：给模型的说明书 + 给 Harness 的门禁
+  prompt.py         ④ 上下文：system 提示词组装
+  memory.py         ⑤ 记忆：trim + squash，只压 content 不删消息
+  verify.py         ⑥ 验证：jsonschema + 与真值对账
+  oracle.py         ⑥ 真值：独立重算，模型看不到
+  trace.py          ⑦ 反馈：JSONL 数据集
+  loop_guard.py     ⑦ 反馈：重复调用 / 连续失败介入
+```
+
+## 每层关掉会怎样
+
+| 开关（`src/settings.py`） | 关掉之后 |
+|---|---|
+| `guard=False` | 工具不做路径判定，模型能写 `in/`、`src/` |
+| `tool_args=False` | 畸形参数不进校验，直接进工具函数 |
+| `context_listing=True` | 反过来：把 `in/` 文件清单内嵌进提示词，模型不用探 |
+| `memory=False` | 工具结果不裁剪，长结果原样塞回上下文 |
+| `verify=False` | 写完就算完成，没有真值对账 |
+| `trace=False` | 不落 JSONL |
+| `loop_guard=False` | 重复调用和连续失败没人管 |
+| `max_rounds=1` | 只给一次机会，验证失败也没有重试余地 |
+
+## 三个刻意的取舍，读代码时先知道
+
+1. **没有 bash**。它是万能口子，一旦存在，约束层就只能退回命令黑名单。
+   代价：验证只能验结构和数值，验不了「代码行为对不对」。
+2. **没有 edit**。edit = read 全文 + write 覆盖，实现和约束都很重。
+   代价：改大文件必须全量重写。
+3. **write 只能落 `out/`，但允许覆盖**。允许覆盖是因为验证失败后模型必须能重写产出；
+   限制目录是因为不能让模型改输入或改验证器来让自己通过。
+
+## 看不到「自愈」是正常的
+
+`loop_guard` 和「验证失败 → 重试」都要有失败才触发。基线跑一次 4 轮通过，
+这两条路径根本没机会执行 —— 不是 bug，是没触发。想看到，就改 `src/oracle.py`
+的一个数，让真值和模型对不上。

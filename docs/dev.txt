@@ -1,0 +1,30 @@
+
+
+
+
+
+
+
+ ```
+   初始化 messages = [system, user]
+   for 每轮 in 1..max_rounds:
+       1 预算到了 → memory.squash(messages)      压旧工具结果
+       2 message, usage = client.complete(...)   调模型，带 tools
+       3 messages.append(_clean(message))        模型的回复先入历史
+       4 有 tool_calls 吗？
+            有 → 逐个执行 + 回填 → loop_guard 可能注入提醒 → continue
+            没有 → 这就是答案，走验证
+       5 验证过 → stop='verified'，break
+          验证不过 → 把差异回填成 user 消息 → 继续下一轮
+   循环跑完没 break → stop 保持 'max_rounds'
+ ```
+
+
+
+
+
+
+
+
+
+

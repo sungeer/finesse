@@ -1,0 +1,17 @@
+
+
+pip cache purge
+
+pip freeze > requirements.txt
+pip install -r requirements.txt
+
+
+python -m pip install --upgrade httpx2
+
+
+python -m pip install requests jsonschema python-dotenv pytest sqlglot
+
+
+
+
+
