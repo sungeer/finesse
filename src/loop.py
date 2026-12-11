@@ -60,7 +60,13 @@ def _tool_message(call_id: str, content: str, config) -> dict:
     """
     if config.memory:
         content = memory.trim(content)
-    return {'role': 'tool', 'tool_call_id': call_id, 'content': content}
+
+    call_tool = {
+        'role': 'tool',
+        'tool_call_id': call_id,
+        'content': content
+    }
+    return call_tool
 
 
 def _execute(tool_call: dict, config, state) -> str:
@@ -137,9 +143,11 @@ def run(task: str, config) -> dict:
         if calls:
             # 调用多个工具
             for call in calls:
-                content = _execute(call, config, state)
+                content = _execute(call, config, state)  # using tool
                 tool_calls_total += 1
-                messages.append(_tool_message(call['id'], content, config))
+                # tool msg and memory trim
+                tool_msg = _tool_message(call['id'], content, config)
+                messages.append(tool_msg)
                 if config.trace:
                     trace.record(
                         'tool',

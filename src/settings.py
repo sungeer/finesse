@@ -24,7 +24,7 @@ RUN_DIR = BASE_DIR / 'runs'
 TASK_FILE = BASE_DIR / 'TASK.md'
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True)  # immutable and thread safe
 class Harness:
     """七层开关，默认全开。
 
@@ -32,13 +32,13 @@ class Harness:
     max_rounds 是循环的唯一出口之一：要么模型自己不调工具了，要么轮次用完。
     """
 
-    guard: bool = True            # 2 约束层：读禁 + 写白名单
-    tool_args: bool = True        # 3 工具层：入参 schema 校验
-    context_listing: bool = False # 4 上下文层：是否把 in/ 的文件清单内嵌进提示词
-    memory: bool = True           # 5 记忆层：结果裁剪 + 历史压缩
-    verify: bool = True           # 6 验证层：结构 + 与真值对账
-    trace: bool = True            # 7 反馈层：JSONL 数据集
-    loop_guard: bool = True       # 8 反馈层：重复调用 / 连续失败介入
+    guard: bool = True  # 2 约束层：读禁 + 写白名单
+    tool_args: bool = True  # 3 工具层：入参 schema 校验
+    context_listing: bool = False  # 4 上下文层：是否把 in/ 的文件清单内嵌进提示词
+    memory: bool = True  # 5 记忆层：结果裁剪 + 历史压缩
+    verify: bool = True  # 6 验证层：结构 + 与真值对账
+    trace: bool = True  # 7 反馈层：JSONL 数据集
+    loop_guard: bool = True  # 8 反馈层：重复调用 / 连续失败介入
     max_rounds: int = 8
 
 
