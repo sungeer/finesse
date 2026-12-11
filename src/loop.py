@@ -29,30 +29,6 @@ from src import (
 from src.settings import Harness
 
 
-def _clean(message: dict) -> dict:
-    """把模型的回复规整成能回填给接口的样子
-
-    接口对 assistant 消息的结构敏感：多带的字段、None 的 content
-    都可能让下一轮 400。这里只留需要的三样。
-    """
-    cleaned = {'role': message.get('role') or 'assistant'}
-    content = message.get('content')
-    cleaned['content'] = content if isinstance(content, str) else ''
-    if message.get('tool_calls'):
-        cleaned['tool_calls'] = [
-            {
-                'id': call.get('id') or f'call_{index}',
-                'type': 'function',
-                'function': {
-                    'name': (call.get('function') or {}).get('name', ''),
-                    'arguments': (call.get('function') or {}).get('arguments', '{}'),
-                },
-            }
-            for index, call in enumerate(message['tool_calls'])
-        ]
-    return cleaned
-
-
 def _tool_message(call_id: str, content: str, config) -> dict:
     """工具结果的回填消息；记忆层的裁剪在这里发生
 
@@ -132,7 +108,6 @@ def run(task: str, config: Harness) -> dict:
         tool_defs = tool_schema.TOOLS
         message, usage = client.complete(messages, tool_defs)  # touch llm
         trace.usage_add(usage_total, usage)  # sum token
-        message = _clean(message)
         messages.append(message)
 
         tool_calls = message.get('tool_calls') or []
