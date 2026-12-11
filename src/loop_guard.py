@@ -17,9 +17,8 @@ import json
 
 from src import trace
 
-
-REPEAT_LIMIT = 2        # 同一签名出现第 3 次就介入
-FAIL_LIMIT = 3          # 连续 3 次工具失败就介入
+REPEAT_LIMIT = 2  # 同一签名出现第 3 次就介入
+FAIL_LIMIT = 3  # 连续 3 次工具失败就介入
 
 
 def signature(tool_call: dict) -> str:
@@ -30,7 +29,11 @@ def signature(tool_call: dict) -> str:
     function = tool_call.get('function') or {}
     args = function.get('arguments') or ''
     try:
-        args = json.dumps(json.loads(args), sort_keys=True, ensure_ascii=False)
+        args = json.dumps(
+            json.loads(args),
+            sort_keys=True,
+            ensure_ascii=False
+        )
     except ValueError:
         pass
     return f'{function.get("name")}::{args}'
@@ -60,10 +63,17 @@ class State:
             key = signature(tool_call)
             self.seen[key] = self.seen.get(key, 0) + 1
 
-        repeated = [key for key, count in self.seen.items() if count > REPEAT_LIMIT]
+        repeated = [
+            key for key, count in self.seen.items()
+            if count > REPEAT_LIMIT
+        ]
         if repeated:
             self.interventions += 1
-            trace.record('loop_guard', kind='repeat', signature=repeated[0][:120])
+            trace.record(
+                'loop_guard',
+                kind='repeat',
+                signature=repeated[0][:120]
+            )
             return (
                 '同一条工具调用已经重复了多次，说明当前路径走不通。'
                 '换一种做法：先 read 一下目录确认有哪些文件，或者检查参数。'
