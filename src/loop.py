@@ -140,9 +140,9 @@ def run(task: str, config: Harness) -> dict:
 
         calls = message.get('tool_calls') or []
 
-        # 4 工具判断
+        # 4 check if tool usage is required
         if calls:
-            # 调用多个工具
+            # use multiple tools
             for call in calls:
                 content = _execute(call, config, state)  # using tool
                 tool_calls_total += 1
@@ -169,12 +169,12 @@ def run(task: str, config: Harness) -> dict:
             break
 
         check = verify.check()
-        # 5 验证过
+        # 5 check passed
         if check['ok']:
             stop = 'verified'
             break
 
-        # 5 验证不过
+        # 5 check failed
         retries += 1
         if config.trace:
             trace.record('verify_failed', round=round_no, diffs=check['diffs'] or [check['reason']])

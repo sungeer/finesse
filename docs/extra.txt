@@ -26,16 +26,16 @@ out/                产出：report.json（唯一可写目录）
 src/
   settings.py       路径、模型、七层开关（Harness dataclass）
   client.py         一次 requests.post，不包客户端类
-  loop.py           ① 循环：五步闭环、max_rounds、验证回填
-  guard.py          ② 约束：读禁 + 写白名单（纯函数，可单测）
-  tools.py          ③ 工具：read（文件/目录两用）、write
-  tool_schema.py    ③ 工具：给模型的说明书 + 给 Harness 的门禁
-  prompt.py         ④ 上下文：system 提示词组装
-  memory.py         ⑤ 记忆：trim + squash，只压 content 不删消息
-  verify.py         ⑥ 验证：jsonschema + 与真值对账
-  oracle.py         ⑥ 真值：独立重算，模型看不到
-  trace.py          ⑦ 反馈：JSONL 数据集
-  loop_guard.py     ⑦ 反馈：重复调用 / 连续失败介入
+  loop.py           1 循环：五步闭环、max_rounds、验证回填
+  guard.py          2 约束：读禁 + 写白名单（纯函数，可单测）
+  tools.py          3 工具：read（文件/目录两用）、write
+  tool_schema.py    3 工具：给模型的说明书 + 给 Harness 的门禁
+  prompt.py         4 上下文：system 提示词组装
+  memory.py         5 记忆：trim + squash，只压 content 不删消息
+  verify.py         6 验证：jsonschema + 与真值对账
+  oracle.py         6 真值：独立重算，模型看不到
+  trace.py          7 反馈：JSONL 数据集
+  loop_guard.py     7 反馈：重复调用 / 连续失败介入
 ```
 
 ## 每层关掉会怎样
