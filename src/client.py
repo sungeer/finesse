@@ -30,7 +30,9 @@ def complete(messages: list, tools: list | None = None) -> tuple[dict, dict]:
         'model': settings.LLM_MODEL,
         'messages': messages,
         'stream': False,
-        'thinking': {'type': 'disabled'},
+        'thinking': {
+            'type': 'disabled'
+        },
         'tool_choice': 'auto',
     }
     if tools:

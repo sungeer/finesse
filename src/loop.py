@@ -118,19 +118,22 @@ def run(task: str, config) -> dict:
     for round_no in range(1, max_rounds + 1):
         rounds = round_no
 
-        # 1 预算检测
         prompt_tokens = usage_total.get('prompt_tokens', 0)
+        # 1 预算检测
         if config.memory and memory.over_budget(prompt_tokens):
             memory.squash(messages)  # 压旧工具结果
 
-        # 模型调用
-        message, usage = client.complete(messages, tool_schema.TOOLS)
+        tool_defs = tool_schema.TOOLS
+        # 2 模型调用
+        message, usage = client.complete(messages, tool_defs)
         trace.usage_add(usage_total, usage)  # token 用量累加
         message = _clean(message)
-        messages.append(message)  # 模型的回复先入历史
+        # 3 模型的回复先入历史
+        messages.append(message)
 
         calls = message.get('tool_calls') or []
 
+        # 4 工具判断
         if calls:
             # 调用多个工具
             for call in calls:
@@ -157,13 +160,16 @@ def run(task: str, config) -> dict:
             break
 
         check = verify.check()
+        # 5 验证过
         if check['ok']:
             stop = 'verified'
             break
 
+        # 5 验证不过
         retries += 1
         if config.trace:
             trace.record('verify_failed', round=round_no, diffs=check['diffs'] or [check['reason']])
+        # 把差异回填成 user 消息
         messages.append({'role': 'user', 'content': _feedback(check)})
 
     if config.trace:
