@@ -15,7 +15,6 @@ from pathlib import Path
 
 from src import guard, settings
 
-
 # 单次 read 的硬上限，防止一个超大文件把上下文撑爆
 MAX_LINES = 500
 

@@ -53,8 +53,9 @@ def _execute(tool_call: dict, config, state) -> str:
     name = function.get('name', '')
 
     if config.tool_args:
-        # 2 参数门禁
-        params, error = tool_schema.validate(name, function.get('arguments'))
+        arguments = function.get('arguments')
+        # 2 arguments access control from llm
+        params, error = tool_schema.validate(name, arguments)
     else:
         params, error = {}, None
 
