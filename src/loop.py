@@ -62,12 +62,12 @@ def _tool_message(call_id: str, content: str, config) -> dict:
     if config.memory:
         content = memory.trim(content)
 
-    call_tool = {
+    tool_message = {
         'role': 'tool',
         'tool_call_id': call_id,
         'content': content
     }
-    return call_tool
+    return tool_message
 
 
 def _execute(tool_call: dict, config, state) -> str:
@@ -126,16 +126,13 @@ def run(task: str, config: Harness) -> dict:
         rounds = round_no
 
         prompt_tokens = usage_total.get('prompt_tokens', 0)
-        # 1 预算检测
         if config.memory and memory.over_budget(prompt_tokens):
-            memory.squash(messages)  # 压旧工具结果
+            memory.squash(messages)
 
         tool_defs = tool_schema.TOOLS
-        # 2 模型调用
-        message, usage = client.complete(messages, tool_defs)
-        trace.usage_add(usage_total, usage)  # token 用量累加
+        message, usage = client.complete(messages, tool_defs)  # touch llm
+        trace.usage_add(usage_total, usage)  # sum token
         message = _clean(message)
-        # 3 模型的回复先入历史
         messages.append(message)
 
         calls = message.get('tool_calls') or []
