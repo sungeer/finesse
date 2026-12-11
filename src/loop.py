@@ -26,6 +26,7 @@ from src import (
     trace,
     verify
 )
+from src.settings import Harness
 
 
 def _clean(message: dict) -> dict:
@@ -102,7 +103,7 @@ def _feedback(check: dict) -> str:
     return '\n'.join(lines)
 
 
-def run(task: str, config) -> dict:
+def run(task: str, config: Harness) -> dict:
     """跑一次任务，返回结构化结果
     """
     context_listing = config.context_listing
