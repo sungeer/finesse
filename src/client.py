@@ -1,7 +1,7 @@
 """模型调用：一次 requests.post，不包客户端类
 
 只有一件事：把 messages + tools 发出去，拿回 (message, usage)。
-没有 Session 持有者、没有重试装饰器、没有 async —— 出问题就让异常冒到入口。
+没有 Session 持有者、没有重试装饰器 —— 出问题就让异常冒到入口。
 """
 
 import requests
