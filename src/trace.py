@@ -26,7 +26,8 @@ USAGE_KEYS = (
 def record(kind: str, **fields) -> dict:
     """追加一条轨迹，返回写入的字典
     """
-    line = {'ts': datetime.datetime.now().isoformat(timespec='seconds'), 'kind': kind}
+    now_iso = datetime.datetime.now().isoformat(timespec='seconds')
+    line = {'ts': now_iso, 'kind': kind}
     line.update(fields)
 
     path = settings.RUN_DIR / f'trace-{datetime.date.today().isoformat()}.jsonl'
