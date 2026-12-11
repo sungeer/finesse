@@ -13,7 +13,7 @@ import json
 
 import jsonschema
 
-
+# 给模型看的
 READ = {
     'type': 'function',
     'function': {
@@ -36,6 +36,7 @@ READ = {
     },
 }
 
+# 给模型看的
 WRITE = {
     'type': 'function',
     'function': {
