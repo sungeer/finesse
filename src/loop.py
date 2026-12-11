@@ -135,26 +135,26 @@ def run(task: str, config: Harness) -> dict:
         message = _clean(message)
         messages.append(message)
 
-        calls = message.get('tool_calls') or []
+        tool_calls = message.get('tool_calls') or []
 
         # 4 check if tool usage is required
-        if calls:
+        if tool_calls:
             # use multiple tools
-            for call in calls:
-                content = _execute(call, config, state)  # using tool
+            for tool_call in tool_calls:
+                content = _execute(tool_call, config, state)  # using tool
                 tool_calls_total += 1
                 # tool msg and memory trim
-                tool_msg = _tool_message(call['id'], content, config)
+                tool_msg = _tool_message(tool_call['id'], content, config)
                 messages.append(tool_msg)
                 if config.trace:
                     trace.record(
                         'tool',
-                        tool=(call.get('function') or {}).get('name', ''),
+                        tool=(tool_call.get('function') or {}).get('name', ''),
                         chars=len(content),
                         failed=content.startswith(('ERROR', 'DENIED')),
                     )
 
-            hint = state.check(calls) if config.loop_guard else None
+            hint = state.check(tool_calls) if config.loop_guard else None
             if hint:
                 messages.append({'role': 'user', 'content': hint})
             continue
