@@ -30,7 +30,8 @@ def record(kind: str, **fields) -> dict:
     line = {'ts': now_iso, 'kind': kind}
     line.update(fields)
 
-    path = settings.RUN_DIR / f'trace-{datetime.date.today().isoformat()}.jsonl'
+    trace_filename = f'trace-{datetime.date.today().isoformat()}.jsonl'
+    path = settings.RUN_DIR / trace_filename
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, 'a', encoding='utf-8') as fp:
         fp.write(json.dumps(line, ensure_ascii=False) + '\n')
