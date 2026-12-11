@@ -143,8 +143,9 @@ def run(task: str, config: Harness) -> dict:
             for tool_call in tool_calls:
                 content = _execute(tool_call, config, state)  # using tool
                 tool_calls_total += 1
+                call_id = tool_call['id']
                 # tool msg and memory trim
-                tool_msg = _tool_message(tool_call['id'], content, config)
+                tool_msg = _tool_message(call_id, content, config)
                 messages.append(tool_msg)
                 if config.trace:
                     trace.record(
