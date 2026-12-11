@@ -11,12 +11,21 @@
        验证不通过 → 把差异回填给模型，让它重做
     5. 轮次用完 → 收尾，这个结果不当作成功
 
-注意验证不通过时的回填只给差异、不给正确值（见 verify.py）。
+注意：验证不通过时的回填只给差异、不给正确值（见 verify.py）。
 
 这个函数的返回值就是整条链路的唯一观测点，也是 trace 数据集的外层结构。
 """
 
-from src import client, loop_guard, memory, prompt, settings, tool_schema, tools, trace, verify
+from src import (
+    client,
+    loop_guard,
+    memory,
+    prompt,
+    tool_schema,
+    tools,
+    trace,
+    verify
+)
 
 
 def _clean(message: dict) -> dict:
@@ -87,10 +96,11 @@ def _feedback(check: dict) -> str:
     return '\n'.join(lines)
 
 
-def run(task: str, config=settings.HARNESS) -> dict:
+def run(task: str, config) -> dict:
     """跑一次任务，返回结构化结果
     """
-    system_prompt = prompt.system(config.context_listing)
+    context_listing = config.context_listing
+    system_prompt = prompt.system(context_listing)
     messages = [
         {'role': 'system', 'content': system_prompt},
         {'role': 'user', 'content': task},
@@ -104,16 +114,18 @@ def run(task: str, config=settings.HARNESS) -> dict:
     answer = ''
     state = loop_guard.State()
 
-    for round_no in range(1, config.max_rounds + 1):
+    max_rounds = config.max_rounds
+    for round_no in range(1, max_rounds + 1):
         rounds = round_no
 
         # 1 预算检测
-        if config.memory and memory.over_budget(usage_total.get('prompt_tokens', 0)):
+        prompt_tokens = usage_total.get('prompt_tokens', 0)
+        if config.memory and memory.over_budget(prompt_tokens):
             memory.squash(messages)  # 压旧工具结果
 
         # 模型调用
         message, usage = client.complete(messages, tool_schema.TOOLS)
-        trace.usage_add(usage_total, usage)
+        trace.usage_add(usage_total, usage)  # token 用量累加
         message = _clean(message)
         messages.append(message)  # 模型的回复先入历史
 

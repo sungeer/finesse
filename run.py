@@ -1,8 +1,6 @@
 """入口：python run.py
 
 读 TASK.md 当任务文本，跑一次，打印结果。
-一次任务一次 run —— 不做 REPL。理由：REPL 里"一次 run"的边界由人按键决定，
-trace 无法聚合，验证也没有稳定的判定点。
 """
 
 import sys
@@ -11,8 +9,10 @@ from src import loop, settings, verify, oracle
 
 
 def main() -> int:
+    config = settings.HARNESS
     task = settings.TASK_FILE.read_text(encoding='utf-8')
-    result = loop.run(task, settings.HARNESS)
+
+    result = loop.run(task, config)
 
     usage = result['usage']
     print(f'状态：{result["stop"]}    轮次：{result["rounds"]}    工具：{result["tool_calls"]}    '
