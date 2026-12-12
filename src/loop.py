@@ -99,16 +99,17 @@ def run(task: str, config: Harness) -> dict:
     state = loop_guard.State()
 
     max_rounds = config.max_rounds
+    last_prompt_tokens = 0
     for round_no in range(1, max_rounds + 1):
         rounds = round_no
 
-        prompt_tokens = usage_total.get('prompt_tokens', 0)
-        if config.memory and memory.over_budget(prompt_tokens):
+        if config.memory and memory.over_budget(last_prompt_tokens):
             memory.squash(messages)
 
         tool_defs = tool_schema.TOOLS
         message, usage = client.complete(messages, tool_defs)  # touch llm
         trace.usage_add(usage_total, usage)  # sum token
+        last_prompt_tokens = usage.get('prompt_tokens', 0)
         messages.append(message)
 
         tool_calls = message.get('tool_calls') or []

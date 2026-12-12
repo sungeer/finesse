@@ -14,6 +14,33 @@ def test_feedback_does_not_leak_the_right_answer():
     assert '标准答案' not in text
 
 
+def test_over_budget_gets_latest_round_occupancy(monkeypatch):
+    """记忆层预算看的是上一轮的实际上下文占用，不是多轮累加的计费值
+
+    每轮的 prompt_tokens 本身就包含之前所有轮的消息，所以第 3 轮看到
+    1800 才是真实占用；累加会得到 2800，触发压缩触发得太早。
+    """
+    usages = [
+        {'prompt_tokens': 1000, 'total_tokens': 1000},
+        {'prompt_tokens': 1800, 'total_tokens': 800},
+        {'prompt_tokens': 2500, 'total_tokens': 700},
+    ]
+    checks = [
+        {'ok': False, 'reason': '数值与口径不一致', 'diffs': []},
+        {'ok': False, 'reason': '数值与口径不一致', 'diffs': []},
+        {'ok': True, 'reason': '通过', 'diffs': []},
+    ]
+    seen = []
+
+    monkeypatch.setattr(loop.client, 'complete', lambda *a, **k: ({'role': 'assistant', 'content': 'done'}, usages.pop(0)))
+    monkeypatch.setattr(loop.verify, 'check', lambda: checks.pop(0))
+    monkeypatch.setattr(loop.memory, 'over_budget', lambda tokens: seen.append(tokens) or False)
+
+    loop.run('task', settings.Harness(max_rounds=3, loop_guard=False, trace=False))
+
+    assert seen == [0, 1000, 1800]
+
+
 def test_tool_message_trims_when_memory_on():
     on = loop._tool_message('c1', 'x' * 5000, settings.Harness(memory=True))
     off = loop._tool_message('c1', 'x' * 5000, settings.Harness(memory=False))
