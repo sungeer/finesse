@@ -20,7 +20,7 @@ def complete(messages: list, tools: list | None = None) -> tuple[dict, dict]:
     那既挡不住真正的问题（200 + 畸形响应体），又会把合法响应拒掉。
     """
     if not settings.LLM_KEY:
-        raise RuntimeError('API_KEY 未配置，检查 new/.env')
+        raise RuntimeError('API_KEY 未配置，检查 .env')
 
     headers = {
         'Authorization': f'Bearer {settings.LLM_KEY}',
