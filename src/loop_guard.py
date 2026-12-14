@@ -60,10 +60,12 @@ class State:
     def check(self, tool_calls: list) -> str | None:
         """返回要注入的提醒，None 表示不介入
         """
+        # 记签名
         for tool_call in tool_calls:
             key = signature(tool_call)
             self.seen[key] = self.seen.get(key, 0) + 1
 
+        # 查重复
         repeated = [
             key for key, count in self.seen.items()
             if count > REPEAT_LIMIT
@@ -80,6 +82,7 @@ class State:
                 '换一种做法：先 read 一下目录确认有哪些文件，或者检查参数。'
             )
 
+        # 查连败
         if self.failures >= FAIL_LIMIT:
             self.failures = 0
             self.interventions += 1
