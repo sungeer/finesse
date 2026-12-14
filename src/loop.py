@@ -29,7 +29,7 @@ from src import (
 from src.settings import Harness
 
 
-def _tool_message(call_id: str, content: str, config) -> dict:
+def _tool_message(call_id: str, content: str, config: Harness) -> dict:
     """工具结果的回填消息；记忆层的裁剪在这里发生
 
     裁剪放在这一层而不是工具内部：工具只负责"取到什么"，
@@ -46,7 +46,7 @@ def _tool_message(call_id: str, content: str, config) -> dict:
     return tool_message
 
 
-def _execute(tool_call: dict, config, state) -> str:
+def _execute(tool_call: dict, config: Harness, state: loop_guard.State) -> str:
     """执行一次工具调用：门禁 → 工具 → 记录
     """
     function = tool_call.get('function') or {}

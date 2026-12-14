@@ -2,9 +2,10 @@
 
 只做两件事，都不调模型：
 
-    repeated(tool_calls)   同一组调用是不是又来了
-    failed(content)        工具是不是返回了失败
-    hint()                 该不该介入，以及要说的话
+    State.failed(content)    记一次工具结果是成功还是失败
+    State.check(tool_calls)  该不该介入，以及要说的话（None 表示不介入）
+
+signature(tool_call) 只是 check 用的辅助函数，把一次调用压成可比较的字符串。
 
 介入方式是**注入一条提醒**，不是阻断。
 阻断会让模型失去自己调整策略的空间；阈值要松，介入要晚。
