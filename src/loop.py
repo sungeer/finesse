@@ -62,8 +62,7 @@ def _execute(tool_call: dict, config, state) -> str:
     if error:
         content = f'ERROR({name}): {error}'
     else:
-        # 3 路径判定在工具里
-        # check=config.guard：约束层开关直接传给工具，工具自己决定判不判
+        # 3 the path determination is in the tool
         content = tools.call(name, params, check=config.guard)
 
     # 7 记失败
