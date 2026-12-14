@@ -62,15 +62,17 @@ def artifact() -> tuple[dict | None, str | None]:
 def check() -> dict:
     """跑一遍验证，返回 {'ok': bool, 'reason': str, 'diffs': list}
     """
-    data, error = artifact()
+    data, error = artifact()  # 解析模型用 write 工具写出来的产物
     if error:
         return {'ok': False, 'reason': error, 'diffs': []}
 
     try:
+        # 结构校验
         jsonschema.validate(data, SCHEMA)
     except jsonschema.ValidationError as exc:
         return {'ok': False, 'reason': f'结构不对：{exc.message}', 'diffs': []}
 
+    # 逐项对数值
     diffs = _compare(data, oracle.report())
     if diffs:
         return {'ok': False, 'reason': '数值与口径不一致', 'diffs': diffs}
