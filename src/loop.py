@@ -106,8 +106,8 @@ def run(task: str, config: Harness) -> dict:
         if config.memory and memory.over_budget(last_prompt_tokens):
             memory.squash(messages)
 
-        tool_defs = tool_schema.TOOLS
-        message, usage = client.complete(messages, tool_defs)  # touch llm
+        # touch llm
+        message, usage = client.complete(messages, tool_schema.TOOLS)
         trace.usage_add(usage_total, usage)  # sum token
         last_prompt_tokens = usage.get('prompt_tokens', 0)
         messages.append(message)
