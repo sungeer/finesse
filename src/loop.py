@@ -117,7 +117,8 @@ def run(task: str, config: Harness) -> dict:
         if tool_calls:
             # use multiple tools
             for tool_call in tool_calls:
-                content = _execute(tool_call, config, state)  # using tool
+                # using tool
+                content = _execute(tool_call, config, state)
                 tool_calls_total += 1
                 call_id = tool_call['id']
                 # tool msg and memory trim
