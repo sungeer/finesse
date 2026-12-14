@@ -152,7 +152,11 @@ def run(task: str, config: Harness) -> dict:
         # 5 check failed
         retries += 1
         if config.trace:
-            trace.record('verify_failed', round=round_no, diffs=check['diffs'] or [check['reason']])
+            trace.record(
+                'verify_failed',
+                round=round_no,
+                diffs=check['diffs'] or [check['reason']]
+            )
         # 把差异回填成 user 消息
         messages.append({'role': 'user', 'content': _feedback(check)})
 
