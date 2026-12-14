@@ -59,6 +59,7 @@ WRITE = {
 
 TOOLS = [READ, WRITE]
 
+# jsonschema
 ARGS = {
     'read': {
         'type': 'object',
@@ -82,6 +83,7 @@ ARGS = {
 }
 
 
+# jsonschema
 def validate(name: str, arguments) -> tuple[dict, str | None]:
     """校验一次工具调用的参数
 
